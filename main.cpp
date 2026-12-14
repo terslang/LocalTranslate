@@ -7,6 +7,8 @@
 #include <QStandardPaths>
 #include <QCommandLineParser>
 #include <QTextStream>
+#include <rapidjson/writer.h>
+#include <rapidjson/stringbuffer.h>
 
 #include "config.hpp"
 #include "translation_bridge.hpp"
@@ -36,6 +38,9 @@ int main(int argc, char *argv[]) {
         QCommandLineOption toOption("to", "Target language code.", "to");
         parser.addOption(toOption);
 
+        QCommandLineOption jsonOutOption("json", "Output in json format.");
+        parser.addOption(jsonOutOption);
+
         QCommandLineOption listLanguagesOption("list-languages",
                                                "List available languages.");
         parser.addOption(listLanguagesOption);
@@ -45,10 +50,29 @@ int main(int argc, char *argv[]) {
 
         if (parser.isSet(listLanguagesOption)) {
             QVariantList languages = bridge.languages();
-            for (const QVariant &lang : languages) {
-                QVariantMap langMap = lang.toMap();
-                out << langMap["code"].toString() << "\t" << langMap["name"].toString()
-                    << Qt::endl;
+            if (parser.isSet(jsonOutOption)) {
+                StringBuffer s;
+                Writer<StringBuffer> writer(s);
+
+                writer.StartArray();
+                for (const QVariant &lang : languages) {
+                    QVariantMap langMap = lang.toMap();
+                    writer.StartObject();
+                    writer.Key("code");
+                    writer.String(langMap["code"].toString().toStdString().c_str());
+                    writer.Key("name");
+                    writer.String(langMap["name"].toString().toStdString().c_str());
+                    writer.EndObject();
+                }
+                writer.EndArray();
+
+                out << s.GetString() << Qt::endl;
+            } else {
+                for (const QVariant &lang : languages) {
+                    QVariantMap langMap = lang.toMap();
+                    out << langMap["code"].toString() << "\t" << langMap["name"].toString()
+                        << Qt::endl;
+                }
             }
             return 0;
         }
@@ -67,7 +91,26 @@ int main(int argc, char *argv[]) {
             }
             QString translatedText =
                 bridge.translate(textToTranslate, from + to);
-            out << translatedText << Qt::endl;
+
+            if(parser.isSet(jsonOutOption)) {
+                StringBuffer s;
+                Writer<StringBuffer> writer(s);
+
+                writer.StartObject();
+                writer.Key("from");
+                writer.String(from.toStdString().c_str());
+                writer.Key("to");
+                writer.String(to.toStdString().c_str());
+                writer.Key("text");
+                writer.String(textToTranslate.toStdString().c_str());
+                writer.Key("translation");
+                writer.String(translatedText.toStdString().c_str());
+                writer.EndObject();
+
+                out << s.GetString() << Qt::endl;
+            } else {
+                out << translatedText << Qt::endl;
+            }
             return 0;
         } else {
             parser.showHelp(1);

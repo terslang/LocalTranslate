@@ -14,6 +14,7 @@ find_package(kotki REQUIRED)
 find_package(marian-lite REQUIRED)
 find_package(yaml-cpp REQUIRED)
 find_package(ICU COMPONENTS uc i18n REQUIRED)
+find_package(RapidJSON REQUIRED)
 
 # Configure mecab for usage
 execute_process(COMMAND mecab-config --cflags OUTPUT_VARIABLE MECAB_CFLAGS OUTPUT_STRIP_TRAILING_WHITESPACE)

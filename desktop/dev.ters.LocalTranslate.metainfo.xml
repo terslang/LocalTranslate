@@ -118,9 +118,11 @@
   <releases>
     <release version="0.7.0" date="2026-12-19">
       <description>
-        <li>Users can now pin their favourite languages</li>
-        <li>Pinned and Recently-used languages surface at the top of the language selector</li>
-        <li>Add '--json' flag to CLI-mode, adding '--json' flag prints output in JSON format</li>
+        <ul>
+          <li>Users can now pin their favourite languages</li>
+          <li>Pinned and Recently-used languages surface at the top of the language selector</li>
+          <li>Add '--json' flag to CLI-mode, adding '--json' flag prints output in JSON format</li>
+        </ul>
       </description>
     </release>
     <release version="0.6.0" date="2026-06-07">
